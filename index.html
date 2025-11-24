@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق المبرمج أمير لمعي الشامل</title>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap');
+
+        :root {
+            --primary: #2196F3;
+            --secondary: #2c3e50;
+            --accent: #FFC107;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --light: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #ecf0f1;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* الهيدر */
+        header {
+            background: var(--secondary);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .date-box {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-top: 5px;
+            background: rgba(255,255,255,0.1);
+            padding: 5px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        /* التنقل بين الأقسام */
+        .nav-tabs {
+            display: flex;
+            justify-content: space-around;
+            background: white;
+            padding: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .nav-btn {
+            border: none;
+            background: none;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 800;
+            color: #7f8c8d;
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            flex: 1;
+        }
+
+        .nav-btn.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        /* المحتوى */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .section {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            animation: fadeIn 0.5s;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* الأزرار والعناصر */
+        .action-btn {
+            background: linear-gradient(45deg, var(--primary), #2980b9);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(33, 150, 243, 0.3);
+        }
+
+        .camera-box {
+            width: 100%;
+            min-height: 250px;
+            background: #eee;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        #mealImagePreview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        /* البطاقات والنتائج */
+        .info-card {
+            border: 1px solid #eee;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            background: #fafafa;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 5px;
+            color: white;
+            font-size: 0.8rem;
+            margin: 2px;
+            display: inline-block;
+        }
+        .bg-good { background-color: var(--success); }
+        .bg-bad { background-color: var(--danger); }
+        .bg-warn { background-color: var(--accent); color: #333; }
+
+        /* تصميم النظام الغذائي */
+        .diet-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-family: 'Cairo';
+            flex: 1;
+        }
+
+        .day-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .day-header {
+            background: var(--secondary);
+            color: white;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .day-body {
+            padding: 15px;
+            display: none; /* مخفي حتى الضغط */
+        }
+
+        .day-body.open {
+            display: block;
+        }
+
+        .meal-row {
+            margin-bottom: 15px;
+            border-bottom: 1px dashed #ccc;
+            padding-bottom: 10px;
+        }
+
+        .swap-btn {
+            background: none;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            font-size: 0.8rem;
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        /* التذييل */
+        footer {
+            margin-top: auto;
+            background: #ddd;
+            color: #555;
+            text-align: center;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-top: 2px solid #ccc;
+        }
+        
+        /* مدخلات البحث عن الوجبة */
+        .meal-input-group {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        .meal-input-group input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-family: 'Cairo';
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2>تطبيق المبرمج الذكي</h2>
+        <div class="date-box" id="liveTime">جاري التحميل...</div>
+    </header>
+
+    <nav class="nav-tabs">
+        <button class="nav-btn active" onclick="switchTab('scanner')">📷 اعرف منتجك</button>
+        <button class="nav-btn" onclick="switchTab('meal')">🍽️ تحليل الوجبة</button>
+        <button class="nav-btn" onclick="switchTab('diet')">📅 نظام 30 يوم</button>
+    </nav>
+
+    <div class="main-content">
+
+        <div id="scanner" class="section active">
+            <h3>فحص المنتجات بالباركود</h3>
+            <button class="action-btn" onclick="startBarcodeScanner()">فتح الكاميرا للمسح</button>
+            
+            <div id="barcodeReader" class="camera-box" style="display:none;"></div>
+            
+            <div id="productResult" style="display:none;">
+                </div>
+            <div id="scannerError" style="color:red; text-align:center; margin-top:10px;"></div>
+        </div>
+
+        <div id="meal" class="section">
+            <h3>تحليل السعرات الحرارية للوجبات</h3>
+            <p style="font-size:0.9rem; color:#666;">صور طبقك واكتب اسمه لنقوم بتحليله واقتراح البدائل.</p>
+            
+            <div class="camera-box">
+                <span id="camPlaceholder" style="color:#999;">اضغط هنا لاختيار صورة أو التقاطها</span>
+                <img id="mealImagePreview" alt="صورة الوجبة">
+                <input type="file" accept="image/*" capture="environment" style="position:absolute; width:100%; height:100%; opacity:0; cursor:pointer;" onchange="previewMealImage(this)">
+            </div>
+
+            <div class="meal-input-group">
+                <input type="text" id="mealNameInput" placeholder="مثال: مكرونة بشاميل، كشري، بيتزا...">
+                <button class="action-btn" style="width:auto; margin:0;" onclick="analyzeMeal()">تحليل</button>
+            </div>
+
+            <div id="mealResult" class="info-card" style="display:none;">
+                </div>
+        </div>
+
+        <div id="diet" class="section">
+            <h3>نظام غذائي ذكي (30 يوم)</h3>
+            <div class="diet-controls">
+                <select id="dietGoal" onchange="generateDietPlan()">
+                    <option value="loss">تخسيس (إنقاص الوزن)</option>
+                    <option value="gain">تتخين (زيادة الوزن)</option>
+                </select>
+                <button class="action-btn" style="width:auto; margin:0;" onclick="generateDietPlan()">إنشاء النظام</button>
+            </div>
+
+            <div id="dietPlanContainer">
+                </div>
+        </div>
+
+    </div>
+
+    <footer>
+        مع تحيات المبرمج امير لمعي
+    </footer>
+
+    <script>
+        // --- 1. إعدادات الوقت والتاريخ ---
+        function updateClock() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateStr = now.toLocaleDateString('ar-EG', options);
+            const timeStr = now.toLocaleTimeString('ar-EG');
+            document.getElementById('liveTime').innerHTML = `اليوم: ${dateStr} <br> الساعة: ${timeStr}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // --- 2. التنقل بين التبويبات ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            // تفعيل الزر المناسب
+            const btns = document.querySelectorAll('.nav-btn');
+            if(tabId === 'scanner') btns[0].classList.add('active');
+            if(tabId === 'meal') btns[1].classList.add('active');
+            if(tabId === 'diet') btns[2].classList.add('active');
+        }
+
+        // --- 3. كود الباركود (Scanner) ---
+        let html5QrcodeScanner;
+
+        function startBarcodeScanner() {
+            const reader = document.getElementById('barcodeReader');
+            reader.style.display = "block";
+            document.getElementById('productResult').style.display = "none";
+
+            html5QrcodeScanner = new Html5Qrcode("barcodeReader");
+            html5QrcodeScanner.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 250, height: 250 } },
+                onScanSuccess,
+                (err) => {}
+            ).catch(err => {
+                document.getElementById('scannerError').innerText = "يرجى السماح باستخدام الكاميرا وتشغيل الموقع عبر HTTPS";
+            });
+        }
+
+        function onScanSuccess(decodedText, decodedResult) {
+            html5QrcodeScanner.stop().then(() => {
+                document.getElementById('barcodeReader').style.display = "none";
+                fetchProductData(decodedText);
+            });
+        }
+
+        async function fetchProductData(barcode) {
+            const resDiv = document.getElementById('productResult');
+            resDiv.style.display = "block";
+            resDiv.innerHTML = "<p>جاري البحث عن البيانات...</p>";
+
+            try {
+                const response = await fetch(`https://world.openfoodfacts.org/api/v0/product/${barcode}.json`);
+                const data = await response.json();
+
+                if (data.status === 1) {
+                    const p = data.product;
+                    const isEgyptian = barcode.startsWith("622");
+                    const calories = p.nutriments['energy-kcal_100g'] || 0;
+                    const sugar = p.nutriments.sugars_100g || 0;
+                    
+                    // تحليل الصحة
+                    let healthHTML = "";
+                    if (calories > 400 || sugar > 15) {
+                        healthHTML = `<span class="badge bg-bad">سعرات/سكر عالي</span> <br> غير مناسب للاستهلاك اليومي المفرط.`;
+                    } else {
+                        healthHTML = `<span class="badge bg-good">مناسب للاستهلاك اليومي</span>`;
+                    }
+
+                    // المكونات
+                    let ingredientsStatus = p.ingredients_text ? "موجودة" : "غير متوفرة";
+                    let palmOil = (p.ingredients_text && p.ingredients_text.toLowerCase().includes('palm')) ? "<br><span class='badge bg-bad'>تحذير: يحتوي زيت نخيل</span>" : "";
+
+                    resDiv.innerHTML = `
+                        <div class="info-card">
+                            <h4>${p.product_name || "منتج غير معروف"}</h4>
+                            <p><strong>الباركود:</strong> ${barcode}</p>
+                            <p><strong>المنشأ:</strong> ${isEgyptian ? "<span class='badge bg-good'>منتج مصري 🇪🇬</span>" : "<span class='badge bg-warn'>مستورد</span>"}</p>
+                            <p><strong>السعرات (100جم):</strong> ${calories} Kcal</p>
+                            <p><strong>التقييم:</strong> ${healthHTML}</p>
+                            <p><strong>المكونات:</strong> ${ingredientsStatus} ${palmOil}</p>
+                        </div>
+                    `;
+                } else {
+                    resDiv.innerHTML = `<p style="color:red">لم يتم العثور على المنتج. تأكد من الباركود.</p>`;
+                }
+            } catch (e) {
+                resDiv.innerHTML = `<p>خطأ في الاتصال بالإنترنت.</p>`;
+            }
+        }
+
+        // --- 4. كود تحليل الوجبة (Meal Analysis) ---
+        // قاعدة بيانات محلية صغيرة للتجربة لأن الذكاء الاصطناعي للصور يحتاج سيرفر
+        const foodDatabase = {
+            "بيتزا": { cal: 285, healthy: false, alt: "بيتزا بعجينة الشوفان أو خضروات", msg: "عالية الدهون والكربوهيدرات" },
+            "برجر": { cal: 295, healthy: false, alt: "برجر مشوي في المنزل بخبز بني", msg: "غني بالدهون المشبعة" },
+            "كشري": { cal: 350, healthy: true, alt: "تقليل الأرز وزيادة العدس", msg: "وجبة نباتية جيدة ولكن عالية الكربوهيدرات" },
+            "فراخ": { cal: 165, healthy: true, alt: "ممتاز، يفضل مشوي لا مقلي", msg: "مصدر بروتين ممتاز" },
+            "لحمة": { cal: 250, healthy: true, alt: "اختر قطع قليلة الدسم", msg: "مصدر بروتين ودهون" },
+            "سمك": { cal: 100, healthy: true, alt: "ممتاز جداً", msg: "غني بالأوميجا 3" },
+            "سلطة": { cal: 20, healthy: true, alt: "أضف زيت زيتون", msg: "ممتاز جداً للاستهلاك اليومي" },
+            "مكرونة بشاميل": { cal: 400, healthy: false, alt: "مكرونة مسلوقة بصلصة طماطم", msg: "دسمة جداً وسعرات عالية" },
+            "محشي": { cal: 150, healthy: "medium", alt: "تقليل الأرز وزيادة الخضرة", msg: "متوسط السعرات حسب الكمية" },
+            "default": { cal: "غير محدد", healthy: "medium", alt: "طبق سلطة خضراء", msg: "يرجى تحديد الكمية بدقة" }
+        };
+
+        function previewMealImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    document.getElementById('mealImagePreview').src = e.target.result;
+                    document.getElementById('mealImagePreview').style.display = "block";
+                    document.getElementById('camPlaceholder').style.display = "none";
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function analyzeMeal() {
+            const inputName = document.getElementById('mealNameInput').value.trim();
+            const resDiv = document.getElementById('mealResult');
+            
+            if(!inputName) {
+                alert("من فضلك اكتب اسم الوجبة الموجودة في الصورة");
+                return;
+            }
+
+            resDiv.style.display = "block";
+            
+            // بحث بسيط في القاعدة
+            let found = false;
+            let data = foodDatabase['default'];
+            
+            for (let key in foodDatabase) {
+                if (inputName.includes(key)) {
+                    data = foodDatabase[key];
+                    found = true;
+                    break;
+                }
+            }
+
+            // توليد النتيجة
+            let healthBadge = data.healthy === true ? `<span class="badge bg-good">صحي</span>` : 
+                              (data.healthy === false ? `<span class="badge bg-bad">غير صحي بكثرة</span>` : `<span class="badge bg-warn">متوسط</span>`);
+
+            resDiv.innerHTML = `
+                <h4>تحليل: ${inputName}</h4>
+                <p><strong>السعرات التقديرية (لكل 100جم):</strong> ${data.cal}</p>
+                <p><strong>التقييم الصحي:</strong> ${healthBadge}</p>
+                <p><strong>ملاحظات:</strong> ${data.msg}</p>
+                <hr>
+                <p style="color:var(--primary)"><strong>💡 البديل المقترح:</strong> ${data.alt}</p>
+                <p style="font-size:0.8rem; color:#777">* هذه الحسابات تقديرية وتعتمد على المكونات.</p>
+            `;
+        }
+
+        // --- 5. كود النظام الغذائي (30 يوم) ---
+        // قوائم الطعام
+        const breakfastOpts = [
+            "بيض مسلوق + ربع رغيف + خيار", "شوفان بالحليب والموز", "جبنة قريش + طماطم + خبز سن", 
+            "فول بالزيت والليمون + سلطة", "بيضة أومليت بالخضار", "زبدة فول سوداني + توست بني"
+        ];
+        const lunchOpts = [
+            "صدر دجاج مشوي + 5 ملاعق أرز + سلطة", "سمك مشوي + سلطة خضراء + 4 ملاعق أرز", 
+            "علبة تونة مصفاة + سلطة + نصف رغيف", "قطعة لحم مسلوق + خضار سوتيه", "عدس بجبة + سلطة + خبز",
+            "كفتة مشوية في الفرن + سلطة طحينة"
+        ];
+        const dinnerOpts = [
+            "زبادي بالليمون", "ثمرة فاكهة + علبة زبادي", "قطعة جبن قريش + خيار", 
+            "سلطة فواكه", "بيضة مسلوقة فقط", "كوب حليب خالي الدسم"
+        ];
+        const snacksOpts = ["حفنة مكسرات", "ثمرة تفاح", "خيار وجزر", "فشار بدون زيت", "قهوة سادة"];
+
+        // قوائم التتخين (زيادة السعرات)
+        const gainBreakfast = ["بيض مقلي بالسمن + خبز + عصير", "شوفان كامل الدسم + عسل ومكسرات", "فول بالزيت والطحينة + 2 رغيف"];
+        const gainLunch = ["مكرونة بشاميل + دجاج بانيه", "أرز مع خضار ولحم ضأن", "محشي مشكل + دجاج محمر", "سمك مقلي + أرز صيادية"];
+        const gainDinner = ["سندوتش جبنة رومي + عصير", "بطاطس محمرة + بيض", "حلاوة طحينية + خبز فينو"];
+        const gainSnacks = ["سموثي موز باللبن", "مكسرات وفواكه مجففة", "عصير مانجو", "سندوتش زبدة فول سوداني ومربى"];
+
+        function getRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function generateDietPlan() {
+            const goal = document.getElementById('dietGoal').value;
+            const container = document.getElementById('dietPlanContainer');
+            container.innerHTML = ""; // مسح القديم
+
+            let b_list = goal === 'loss' ? breakfastOpts : gainBreakfast;
+            let l_list = goal === 'loss' ? lunchOpts : gainLunch;
+            let d_list = goal === 'loss' ? dinnerOpts : gainDinner;
+            let s_list = goal === 'loss' ? snacksOpts : gainSnacks;
+
+            for (let i = 1; i <= 30; i++) {
+                // اختيار وجبات لهذا اليوم
+                let b = getRandom(b_list);
+                let l = getRandom(l_list);
+                let d = getRandom(d_list);
+                let s1 = getRandom(s_list);
+                let s2 = getRandom(s_list);
+
+                let dayHTML = `
+                <div class="day-card">
+                    <div class="day-header" onclick="toggleDay(this)">
+                        <span>اليوم رقم ${i}</span>
+                        <span style="font-size:0.8rem;">▼</span>
+                    </div>
+                    <div class="day-body">
+                        <div class="meal-row" id="d${i}-b">
+                            <strong>🍳 الإفطار:</strong> <span class="meal-txt">${b}</span>
+                            <br><button class="swap-btn" onclick="swapMeal('d${i}-b', '${goal}', 'b')">🔄 اقترح بديلين</button>
+                        </div>
+                        <div class="meal-row">
+                            <strong>🍏 سناك 1:</strong> ${s1}
+                        </div>
+                        <div class="meal-row" id="d${i}-l">
+                            <strong>🍗 الغداء:</strong> <span class="meal-txt">${l}</span>
+                            <br><button class="swap-btn" onclick="swapMeal('d${i}-l', '${goal}', 'l')">🔄 اقترح بديلين</button>
+                        </div>
+                        <div class="meal-row">
+                            <strong>🥨 سناك 2:</strong> ${s2}
+                        </div>
+                        <div class="meal-row" id="d${i}-d">
+                            <strong>md العشاء:</strong> <span class="meal-txt">${d}</span>
+                            <br><button class="swap-btn" onclick="swapMeal('d${i}-d', '${goal}', 'd')">🔄 اقترح بديلين</button>
+                        </div>
+                    </div>
+                </div>
+                `;
+                container.innerHTML += dayHTML;
+            }
+        }
+
+        function toggleDay(header) {
+            const body = header.nextElementSibling;
+            body.classList.toggle('open');
+        }
+
+        function swapMeal(elementId, goal, type) {
+            let list = [];
+            if (goal === 'loss') {
+                if(type === 'b') list = breakfastOpts;
+                if(type === 'l') list = lunchOpts;
+                if(type === 'd') list = dinnerOpts;
+            } else {
+                if(type === 'b') list = gainBreakfast;
+                if(type === 'l') list = gainLunch;
+                if(type === 'd') list = gainDinner;
+            }
+
+            // اختيار بديلين عشوائيين
+            let alt1 = getRandom(list);
+            let alt2 = getRandom(list);
+            
+            // التأكد من الاختلاف (بسيط)
+            while (alt1 === alt2) { alt2 = getRandom(list); }
+
+            const el = document.getElementById(elementId);
+            const txtSpan = el.querySelector('.meal-txt');
+            
+            // تحديث النص ليظهر الخيارات
+            txtSpan.innerHTML = `<br><em>1- ${alt1}</em> <br>أو<br> <em>2- ${alt2}</em>`;
+        }
+
+        // توليد نظام افتراضي عند الفتح
+        generateDietPlan();
+
+    </script>
+</body>
+</html>
